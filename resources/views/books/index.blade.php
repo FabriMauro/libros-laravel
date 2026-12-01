@@ -34,8 +34,9 @@
                                 <div class="fw-medium">{{ $book['title'] }}</div>
                             </td>
                             <td>{{ $book['author'] }}</td>
-                            <td><span class="badge bg-primary bg-opacity-10 text-primary">{{ $book['genre'] }}</span></td>
-                            <td class="text-muted">{{ $book['publication_year'] }}</td>
+                            <td><span class="badge bg-primary bg-opacity-10 text-primary">{{ $book->genre->name }}</span></td>
+                            <td class="text-muted">{{ $book->published_year
+                             }}</td>
                             <td>
                                 <a href="{{ route('books.show', $book['id']) }}" class="btn btn-sm btn-outline-primary me-1">Ver</a>
                                 <a href="{{ route('books.edit', $book['id']) }}" class="btn btn-sm btn-outline-success me-1">Editar</a>
@@ -56,7 +57,7 @@
 
 
             <!-- Paginação -->
-            // Verifica se há mais de uma página de resultados
+            // Verifica si hay mas de una página de resultados y muestra la paginación si es necesario
             @if($books->hasPages())
             <div class="card-footer  bg-light">
                     <!--Pagiacion propia de Laravel -->

@@ -39,16 +39,16 @@
 
                             <!-- Coluna Direita - Informações -->
                             <div class="col-md-8">
-                                <h2 class="h5 mb-3">Informações do Livro</h2>
+                                <h2 class="h5 mb-3">Informacion del Libro</h2>
 
                                 <table class="table table-sm table-borderless">
                                     <tr>
-                                        <td class="text-muted fw-medium w-40 pe-3">Gênero:</td>
-                                        <td><span class="badge bg-primary bg-opacity-10 text-primary">{{ $book['genre'] }}</span></td>
+                                        <td class="text-muted fw-medium w-40 pe-3">Genero:</td>
+                                        <td><span class="badge bg-primary bg-opacity-10 text-primary">{{ $book->genre->name }}</span></td>
                                     </tr>
                                     <tr>
                                         <td class="text-muted fw-medium pe-3">Publicado:</td>
-                                        <td>{{ $book['publication_year'] }}</td>
+                                        <td>{{ $book->published_year }}</td>
                                     </tr>
                                 </table>
                             </div>
@@ -60,7 +60,7 @@
                                     Descripcion
                                 </p>
                                 <p class="mb-0">
-                                   {{ $book['description'] }}
+                                   {{ $book->description }}
                                 </p>
                             </div>
                         </div>
