@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 
 class BookController extends Controller
 {
-    //
+    // Método para mostrar la lista de libros
     public function index()
     {
         // Obtengo todos los libros de la base de datos usando el modelo Book y los paso a la vista books.index
@@ -20,14 +20,17 @@ class BookController extends Controller
         return view('books.index', ['books' => $books]);
     }
 
+// Método para mostrar un libro específico
     public function show(Book $book)
-    {
-        $book->load('genre'); // Carga la relación con el modelo Genre para obtener el nombre del género
+    { // cargo el libro con su género usando la relación definida en el modelo Book
+        $book->loadMissing('genre');
 
-        // Obtengo el libro de la base de datos usando el modelo Book
-        return view('books.show', ['book' => $book]);
+        return view('books.show', [
+            'book' => $book,
+        ]);
     }
 
+// Método para mostrar el formulario de creación de un nuevo libro
     public function create()
     {
         $genres = Genre::all(); // Obtengo todos los géneros de la base de datos usando el modelo Genre
@@ -36,6 +39,7 @@ class BookController extends Controller
         return view('books.create', ['genres' => $genres]);
     }
 
+// Método para almacenar un nuevo libro en la base de datos
     public function store(Request $request)
     {
         // Valido los datos del formulario usando el método validate() de la clase Request
@@ -45,12 +49,24 @@ class BookController extends Controller
             'genre_id' => 'required|exists:genres,id',
             'published_year' => 'required|integer|min:1000|max:2099',
             'description' => 'nullable|string',
+            'cover' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048', // Validación para la imagen de portada
         ]);
+        if ($request->hasFile('cover')) {
+            $validatedData['cover'] = $request->file('cover')->store('covers', 'public');
+        }
 
         // Creo un nuevo libro usando el modelo Book y los datos validados
         $book = Book::create($validatedData);
 
         // Redirijo a la lista de libros con un mensaje de éxito
         return redirect()->route('books.index')->with('success', 'Libro añadido correctamente.');
+    }
+
+    // Método para mostrar el formulario de edición de un libro específico
+    public function edit(Book $book){
+        $genres = Genre::all(); // Obtengo todos los géneros de la base de datos usando el modelo Genre
+
+        // Paso el libro y los géneros a la vista books.edit para poder mostrarlos en el formulario de edición de libros
+        return view('books.edit', ['book' => $book, 'genres' => $genres]);
     }
 }

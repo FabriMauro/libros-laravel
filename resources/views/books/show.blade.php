@@ -17,8 +17,8 @@
                                 <p class="lead mb-0 opacity-75">por {{ $book['author'] }}</p>
                             </div>
                             <div class="d-flex gap-2">
-                                <a href="{{ route('books.edit', $book['id']) }}" class="btn btn-light">Editar</a>
-                                <form action="{{ route('books.destroy', $book['id']) }}" method="POST" class="d-inline">
+                                <a href="#" class="btn btn-light">Editar</a>
+                                <form action="#" method="POST" class="d-inline">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-danger">Excluir</button>
@@ -33,7 +33,11 @@
                             <!-- Coluna Esquerda - Capa -->
                             <div class="col-md-4">
                                 <div class="text-center">
-                                    <img src="https://placehold.co/300x450/6c757d/ffffff?text=Capa+do+Livro" alt="Capa do Livro" class="img-fluid rounded shadow-sm mb-3" style="max-height: 400px;">
+                                    @if ($book->cover)
+                                        <img src="{{ Storage::disk('public')->url($book->cover) }}" alt="Capa do Livro" class="img-fluid rounded shadow-sm mb-3" style="max-height: 400px;">
+                                    @else
+                                        <img src="https://placehold.co/300x450/6c757d/ffffff?text=Capa+do+Livro" alt="Capa do Livro" class="img-fluid rounded shadow-sm mb-3" style="max-height: 400px;">
+                                    @endif
                                 </div>
                             </div>
 
@@ -68,7 +72,7 @@
                         <!-- Botões de Ação -->
                         <div class="mt-4 pt-3 border-top d-flex gap-3">
                             <a href="{{ route('books.index') }}" class="btn btn-primary px-4">Voltar para a Lista</a>
-                            <a href="{{ route('books.edit', $book['id']) }}" class="btn btn-success px-4">Editar Livro</a>
+                            <a href="#" class="btn btn-success px-4">Editar Livro</a>
                         </div>
                     </div>
                 </div>
