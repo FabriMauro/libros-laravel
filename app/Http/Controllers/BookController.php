@@ -101,4 +101,17 @@ class BookController extends Controller
         return redirect()->route('books.index')->with('success', 'Libro actualizado correctamente.');
 
     }
+    // Método para eliminar un libro específico de la base de datos
+    public function destroy(Book $book){
+        // Elimino la imagen de portada del libro si existe
+        if ($book->cover) {
+            Storage::disk('public')->delete($book->cover);
+        }
+
+        // Elimino el libro usando el modelo Book
+        $book->delete();
+
+        // Redirijo a la lista de libros con un mensaje de éxito
+        return redirect()->route('books.index')->with('success', 'Libro eliminado correctamente.');
+    }
 }

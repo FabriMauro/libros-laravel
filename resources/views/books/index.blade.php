@@ -37,7 +37,11 @@
                             <td>
                                 <a href="{{ route('books.show', $book->id) }}" class="btn btn-sm btn-outline-primary me-1">Ver</a>
                                 <a href="{{ route('books.edit', $book->id) }}" class="btn btn-sm btn-outline-success me-1">Editar</a>
+                                <form action="{{ route('books.destroy', $book->id) }}" method="POST" class="d-inline">
+                                    @csrf
+                                    @method('DELETE')
                                 <button class="btn btn-sm btn-outline-danger">Excluir</button>
+                                </form>
                             </td>
                         </tr>
                         @endforeach

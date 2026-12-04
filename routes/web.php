@@ -16,3 +16,5 @@ Route::get('/libros/{book}', [BookController::class, 'show'])->name('books.show'
 Route::get('/libros/{book}/editar', [BookController::class, 'edit'])->name('books.edit');
 // Ruta para actualizar un libro específico
 Route::put('/libros/{book}/editar', [BookController::class, 'update'])->name('books.update');
+//ruta para eliminar un libro específico
+Route::delete('/libros/{book}', [BookController::class, 'destroy'])->name('books.destroy');

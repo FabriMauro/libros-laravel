@@ -18,7 +18,7 @@
                             </div>
                             <div class="d-flex gap-2">
                                 <a href="{{ route('books.edit', $book) }}" class="btn btn-light">Editar</a>
-                                <form action="#" method="POST" class="d-inline">
+                                <form action="{{ route('books.destroy', $book) }}" method="POST" class="d-inline">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-danger">Excluir</button>
