@@ -74,3 +74,48 @@ test('a book cover is saved to public storage and displayed on the detail page',
         ->assertOk()
         ->assertSee('src="'.Storage::disk('public')->url($book->cover).'"', false);
 });
+
+test('replacing a book cover deletes the previous cover', function () {
+    Storage::fake('public');
+
+    $genre = Genre::create(['name' => 'Ficción']);
+    $oldCover = 'covers/old-cover.png';
+    Storage::disk('public')->put($oldCover, 'old cover');
+
+    $book = Book::create([
+        'title' => 'Libro original',
+        'author' => 'Autora de prueba',
+        'genre_id' => $genre->id,
+        'published_year' => 2025,
+        'description' => 'Descripción original',
+        'cover' => $oldCover,
+    ]);
+
+    $newCover = UploadedFile::fake()->createWithContent(
+        'new-cover.png',
+        base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC')
+    );
+
+    $response = $this->put(route('books.update', $book), [
+        'title' => 'Libro actualizado',
+        'author' => 'Autora de prueba',
+        'genre_id' => $genre->id,
+        'published_year' => 2026,
+        'description' => 'Descripción actualizada',
+        'cover' => $newCover,
+    ]);
+
+    $response
+        ->assertRedirect(route('books.index'))
+        ->assertSessionHas('success', 'Libro actualizado correctamente.');
+
+    $book->refresh();
+    expect($book->cover)->toStartWith('covers/');
+
+    Storage::disk('public')->assertMissing($oldCover);
+    Storage::disk('public')->assertExists($book->cover);
+
+    $this->get(route('books.index'))
+        ->assertOk()
+        ->assertSeeText('Libro actualizado correctamente.');
+});

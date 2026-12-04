@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Book;
 use App\Models\Genre;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class BookController extends Controller
 {
@@ -20,7 +21,7 @@ class BookController extends Controller
         return view('books.index', ['books' => $books]);
     }
 
-// Método para mostrar un libro específico
+    // Método para mostrar un libro específico
     public function show(Book $book)
     { // cargo el libro con su género usando la relación definida en el modelo Book
         $book->loadMissing('genre');
@@ -30,7 +31,7 @@ class BookController extends Controller
         ]);
     }
 
-// Método para mostrar el formulario de creación de un nuevo libro
+    // Método para mostrar el formulario de creación de un nuevo libro
     public function create()
     {
         $genres = Genre::all(); // Obtengo todos los géneros de la base de datos usando el modelo Genre
@@ -39,7 +40,7 @@ class BookController extends Controller
         return view('books.create', ['genres' => $genres]);
     }
 
-// Método para almacenar un nuevo libro en la base de datos
+    // Método para almacenar un nuevo libro en la base de datos
     public function store(Request $request)
     {
         // Valido los datos del formulario usando el método validate() de la clase Request
@@ -63,10 +64,41 @@ class BookController extends Controller
     }
 
     // Método para mostrar el formulario de edición de un libro específico
-    public function edit(Book $book){
+    public function edit(Book $book)
+    {
         $genres = Genre::all(); // Obtengo todos los géneros de la base de datos usando el modelo Genre
 
         // Paso el libro y los géneros a la vista books.edit para poder mostrarlos en el formulario de edición de libros
         return view('books.edit', ['book' => $book, 'genres' => $genres]);
+    }
+
+    // Método para actualizar un libro específico en la base de datos
+    public function update(Request $request, Book $book)
+    {
+        // Valido los datos del formulario usando el método validate() de la clase Request
+        $validatedData = $request->validate([
+            'title' => 'required|string|max:255',
+            'author' => 'required|string|max:255',
+            'genre_id' => 'required|exists:genres,id',
+            'published_year' => 'required|integer|min:1000|max:2099',
+            'description' => 'nullable|string',
+            'cover' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048', // Validación para la imagen de portada
+        ]);
+        // Si se ha subido una nueva imagen de portada, la almaceno y elimino la anterior
+        if ($request->hasFile('cover')) {
+            $oldCover = $book->cover;
+            $validatedData['cover'] = $request->file('cover')->store('covers', 'public');
+        }
+
+        // Actualizo el libro usando el modelo Book y los datos validados
+        $book->update($validatedData);
+
+        if (isset($oldCover) && $oldCover !== $book->cover) {
+            Storage::disk('public')->delete($oldCover);
+        }
+
+        // Redirijo a la lista de libros con un mensaje de éxito
+        return redirect()->route('books.index')->with('success', 'Libro actualizado correctamente.');
+
     }
 }

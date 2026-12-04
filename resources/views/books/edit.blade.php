@@ -9,8 +9,10 @@
 
                 <div class="card shadow-sm">
                     <div class="card-body p-4">
-                        <form method="POST" action="#">
+                        <form method="POST" action="{{ route('books.update', $book->id) }}" enctype="multipart/form-data">
+                            <!-- CSRF token and method spoofing for PUT request -->
                             @csrf
+                            <!-- Uso method Put to send a PUT request -->
                             @method('PUT')
 
                             <div class="mb-3">
@@ -35,21 +37,24 @@
                                         @endforeach
                                     </select>
                                 </div>
-                                <div class="mb-2">
-                                    <img src="{{ Storage::disk('public')->url($book->cover) }}" alt="Portada del libro" class="img-fluid" style="max-height: 200px;">
-
-                                </div>
-
-
-
-
-
-
-
                                 <div class="col-md-6">
                                     <label for="published_year" class="form-label">Año de publicación</label>
                                     <input id="published_year" name="published_year" type="number" class="form-control" value="{{ old('published_year', $book->published_year) }}" required>
                                 </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="cover" class="form-label">Portada del libro</label>
+                                @if ($book->cover)
+                                    <div class="mb-2">
+                                        <img src="{{ Storage::disk('public')->url($book->cover) }}" alt="Portada actual del libro" class="img-fluid rounded" style="max-height: 200px;">
+                                    </div>
+                                @endif
+                                <input type="file" class="form-control @error('cover') is-invalid @enderror" id="cover" name="cover" accept="image/jpeg,image/png,image/webp">
+                                @error('cover')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                                <div class="form-text">Selecciona una nueva imagen JPG, PNG o WebP (máx. 2 MB).</div>
                             </div>
 
                             <div class="mb-3">
